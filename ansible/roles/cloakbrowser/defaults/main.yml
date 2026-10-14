@@ -1,0 +1,19 @@
+---
+# CloakBrowser Manager — stealth Chromium profiles with a CDP endpoint per profile.
+# Hermes reaches it through its cloakbrowser-proxy (hermes role), which auto-launches
+# the profile on demand. Exposed locally as cloakbrowser.local.batistela.tech.
+cloakbrowser_compose_dir: /root/docker-compose-apps/cloakbrowser
+cloakbrowser_data_dir: /root/docker-compose-apps/cloakbrowser/data
+
+# Pinned by digest, not :latest: files/browser_manager.py and files/vnc_manager.py
+# replace whole upstream modules and must match this exact image. To upgrade, diff
+# the new image's /app/backend/{browser_manager,vnc_manager}.py against these files,
+# re-apply the homelab patches, then bump the digest.
+cloakbrowser_image: "cloakhq/cloakbrowser-manager:latest@sha256:0fdaa6f3350dfd3a8f81eb64fe912752e5ac34d07e3becf8fe834f023f96ae62"
+cloakbrowser_port: 8081
+
+# Homelab patches: per-profile raw VNC bridge (password-protected) on 5900+N.
+cloakbrowser_vnc_port_range: "5900-5915"
+cloakbrowser_vnc_password: "{{ vault.tools.cloakbrowser_vnc_password }}"
+# Homelab patch: stop a launched profile after this many seconds (0 = never).
+cloakbrowser_browser_timeout_seconds: 3600

@@ -12,3 +12,5 @@
       tags: searxng_install
     - role: camofox
       tags: camofox_install
+    - role: cloakbrowser
+      tags: cloakbrowser_install

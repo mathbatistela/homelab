@@ -1,0 +1,22 @@
+service_manifest:
+  name: cloakbrowser
+  display_name: CloakBrowser Manager
+  host: ai-tools
+  service:
+    # cloakhq/cloakbrowser-manager UI + API; per-profile CDP at
+    # /api/profiles/<id>/cdp. Consumed by Hermes via its cloakbrowser-proxy.
+    port: 8081
+    protocol: http
+  exposure:
+    local:
+      enabled: true
+      mode: generated
+      template: simple-http
+      subdomain: cloakbrowser
+    public:
+      enabled: false
+  auth:
+    sso: false
+  deployment:
+    owner: role
+    role: cloakbrowser

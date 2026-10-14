@@ -1,0 +1,20 @@
+services:
+  cloakbrowser:
+    image: {{ cloakbrowser_image }}
+    container_name: cloakbrowser
+    restart: unless-stopped
+    ports:
+      - "{{ cloakbrowser_port }}:8080"
+      - "{{ cloakbrowser_vnc_port_range }}:{{ cloakbrowser_vnc_port_range }}"
+    volumes:
+      - {{ cloakbrowser_data_dir }}:/data
+      - {{ cloakbrowser_compose_dir }}/browser_manager.py:/app/backend/browser_manager.py:ro
+      - {{ cloakbrowser_compose_dir }}/vnc_manager.py:/app/backend/vnc_manager.py:ro
+    environment:
+      - BROWSER_TIMEOUT_SECONDS={{ cloakbrowser_browser_timeout_seconds }}
+      - VNC_PASSWORD={{ cloakbrowser_vnc_password }}
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

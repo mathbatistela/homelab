@@ -1,0 +1,5 @@
+---
+- name: Restart cloakbrowser
+  community.docker.docker_compose_v2:
+    project_src: "{{ cloakbrowser_compose_dir }}"
+    state: restarted

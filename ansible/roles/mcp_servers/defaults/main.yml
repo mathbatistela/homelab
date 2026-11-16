@@ -10,6 +10,10 @@ mcp_servers_traefik_fragment_path: "{{ playbook_dir }}/../../../config/fragments
 # Custom actual-mcp image built on the target host from files/actual-mcp.
 mcp_actual_mcp_image: "actual-mcp:custom-26.5.0"
 mcp_evolution_image: "mcp-evolution:latest"
+# Built by mathbatistela/nf-automation CI (private package: pulled with the GHCR login below).
+# Pinned to a sha tag: bump it to deploy a new version.
+mcp_nf_automation_image: "ghcr.io/mathbatistela/nf-automation:sha-b4f1c91"
+mcp_servers_ghcr_user: mathbatistela
 
 # Shared mcpo settings
 mcp_mcpo_image: ghcr.io/open-webui/mcpo:main
@@ -77,3 +81,27 @@ mcp_servers:
     traefik_strip_prefix: false
     healthcheck_test: '["CMD", "node", "-e", "require(''net'').createConnection(3020).on(''connect'',()=>process.exit(0)).on(''error'',()=>process.exit(1))"]'
     healthcheck_start_period: "60s"
+  - name: nf-automation
+    display_name: "Contajá NFS-e and tax guias MCP"
+    # `nf mcp` from github.com/mathbatistela/nf-automation. /data keeps the Contajá cookie jar
+    # (data/nf-automation/state), the invoice PDFs/XMLs and the guia PDFs.
+    image: "{{ mcp_nf_automation_image }}"
+    port: 3030
+    command:
+      - "mcp"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "3030"
+    env:
+      NF_MCP_TOKEN: "{{ vault.tools.nf_mcp_token }}"
+      CONTAJA_EMAIL: "{{ vault.tools.nf_contaja_email }}"
+      CONTAJA_PASSWORD: "{{ vault.tools.nf_contaja_password }}"
+      CONTAJA_API_TOKEN: "{{ vault.tools.nf_contaja_api_token }}"
+      ZOHO_IMAP_USER: "{{ vault.tools.nf_zoho_imap_user }}"
+      ZOHO_IMAP_PASSWORD: "{{ vault.tools.nf_zoho_imap_password }}"
+    networks:
+      - "{{ mcp_servers_network_name }}"
+    mcpo_enabled: false
+    healthcheck_test: '["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(''http://localhost:3030/health'')"]'
+    healthcheck_start_period: "30s"

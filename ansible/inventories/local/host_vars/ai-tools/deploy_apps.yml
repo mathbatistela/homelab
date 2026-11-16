@@ -1,0 +1,4 @@
+---
+# GHCR pull credentials for private images on this host (mcp_servers: nf-automation).
+# Same vault key as tiao_web on hermes and hermes_tools on tools.
+deploy_webhook_ghcr_token: "{{ vault.tools.deploy_webhook_ghcr_token }}"

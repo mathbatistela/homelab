@@ -19,11 +19,24 @@ traefik_fragment_services:
             service: mcp-evolution-service
             tls:
               certResolver: {{ traefik_cert_resolver_name }}
+          mcp-nf-automation-direct:
+            rule: "Host(`mcp.{{ traefik_local_domain }}`) && PathPrefix(`/nf-automation`)"
+            entryPoints:
+              - https
+            service: mcp-nf-automation-service
+            tls:
+              certResolver: {{ traefik_cert_resolver_name }}
+            middlewares:
+              - strip-mcp-nf-automation
         middlewares:
           strip-mcp-actual-budget:
             stripPrefix:
               prefixes:
                 - "/actual-budget"
+          strip-mcp-nf-automation:
+            stripPrefix:
+              prefixes:
+                - "/nf-automation"
         services:
           mcp-actual-budget-service:
             loadBalancer:
@@ -33,3 +46,7 @@ traefik_fragment_services:
             loadBalancer:
               servers:
                 - url: "http://{{ hostvars['ai-tools'].ansible_host }}:3020"
+          mcp-nf-automation-service:
+            loadBalancer:
+              servers:
+                - url: "http://{{ hostvars['ai-tools'].ansible_host }}:3030"

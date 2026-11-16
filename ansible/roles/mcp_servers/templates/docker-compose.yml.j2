@@ -51,6 +51,14 @@ services:
       - {{ mcp_servers_data_dir }}/mcpo-config.json:/app/config.json:ro
     networks:
       - {{ mcp_servers_network_name }}
+    # mcpo can busy-loop on one core after a backend connection error (mcpo#302). This marks it
+    # unhealthy when PID 1 burns >=150 ticks in 2 s; the host's mcpo-watchdog timer restarts it.
+    healthcheck:
+      test: ["CMD", "sh", "-c", "a=$(awk '{print $14+$15}' /proc/1/stat); sleep 2; b=$(awk '{print $14+$15}' /proc/1/stat); [ $((b-a)) -lt 150 ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     depends_on:
 {% for server in mcp_servers %}
       {{ server.name }}:

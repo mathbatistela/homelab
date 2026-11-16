@@ -5,12 +5,12 @@ traefik_fragment_services:
         routers:
 {% for server in mcp_servers %}
           mcp-{{ server.name }}-direct:
-            rule: "Host(`mcp.local.batistela.tech`) && PathPrefix(`/{{ server.name }}`)"
+            rule: "Host(`mcp.{{ '{{' }} traefik_local_domain {{ '}}' }}`) && PathPrefix(`/{{ server.name }}`)"
             entryPoints:
               - https
             service: mcp-{{ server.name }}-service
             tls:
-              certResolver: cloudflareLocal
+              certResolver: {{ '{{' }} traefik_cert_resolver_name {{ '}}' }}
 {% if server.traefik_strip_prefix | default(true) %}
             middlewares:
               - strip-mcp-{{ server.name }}
@@ -30,5 +30,5 @@ traefik_fragment_services:
           mcp-{{ server.name }}-service:
             loadBalancer:
               servers:
-                - url: "http://{{ hostvars['ai-tools'].ansible_host }}:{{ server.port }}"
+                - url: "http://{{ '{{' }} hostvars['ai-tools'].ansible_host {{ '}}' }}:{{ server.port }}"
 {% endfor %}

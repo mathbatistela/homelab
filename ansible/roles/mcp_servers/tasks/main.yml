@@ -64,6 +64,15 @@
     force_source: "{{ mcp_evolution_context.changed }}"
     state: present
 
+# Reuses the GHCR pull token of deploy_webhook (host_vars/ai-tools/deploy_apps.yml), like tiao_web.
+- name: Log in to GHCR to pull private MCP server images
+  community.docker.docker_login:
+    registry_url: ghcr.io
+    username: "{{ mcp_servers_ghcr_user }}"
+    password: "{{ deploy_webhook_ghcr_token }}"
+  no_log: true
+  when: mcp_servers | selectattr('image', 'match', 'ghcr.io/mathbatistela/') | list | length > 0
+
 - name: Copy MCP servers docker-compose file
   ansible.builtin.template:
     src: docker-compose.yml.j2

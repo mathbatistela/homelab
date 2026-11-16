@@ -12,7 +12,7 @@ mcp_actual_mcp_image: "actual-mcp:custom-26.5.0"
 mcp_evolution_image: "mcp-evolution:latest"
 # Built by mathbatistela/nf-automation CI (private package: pulled with the GHCR login below).
 # Pinned to a sha tag: bump it to deploy a new version.
-mcp_nf_automation_image: "ghcr.io/mathbatistela/nf-automation:sha-b4f1c91"
+mcp_nf_automation_image: "ghcr.io/mathbatistela/nf-automation:sha-209b422"
 mcp_servers_ghcr_user: mathbatistela
 
 # Shared mcpo settings

@@ -1,0 +1,20 @@
+service_manifest:
+  name: tcc-filebrowser
+  display_name: File Browser (TCC)
+  host: tcc-idinha
+  service:
+    # File Browser, systemd unit filebrowser.service. Has its own login.
+    port: 8080
+    protocol: http
+  exposure:
+    local:
+      enabled: true
+      mode: generated
+      template: simple-http
+      subdomain: tcc-files
+    public:
+      enabled: false
+  auth:
+    sso: false
+  deployment:
+    owner: manual

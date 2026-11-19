@@ -1,0 +1,22 @@
+service_manifest:
+  name: tcc-cloudcli
+  display_name: CloudCLI (TCC)
+  host: tcc-idinha
+  service:
+    # CloudCLI UI (Claude Code web), systemd unit cloudcli.service.
+    # Uses WebSockets (/ws, /shell); Traefik proxies upgrades natively.
+    # Has its own login, so no Authelia in front.
+    port: 3001
+    protocol: http
+  exposure:
+    local:
+      enabled: true
+      mode: generated
+      template: simple-http
+      subdomain: tcc
+    public:
+      enabled: false
+  auth:
+    sso: false
+  deployment:
+    owner: manual

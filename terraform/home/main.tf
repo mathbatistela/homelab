@@ -145,6 +145,24 @@ locals {
       mountpoints = []
     }
 
+    # TCC box (Pamella): OpenVPN client to the university (dacom) network + SSH to `delta`,
+    # CloudCLI (Claude Code/Codex web UI, tcc.local), File Browser (tcc-files.local),
+    # latexmk watcher, ai-memory. BFL images in /srv/bfl (root-only).
+    # Needs /dev/net/tun: add to /etc/pve/lxc/114.conf (not managed by the provider):
+    #   lxc.cgroup2.devices.allow: c 10:200 rwm
+    #   lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file
+    tcc-idinha = {
+      vmid        = 114
+      hostname    = "tcc-idinha"
+      cores       = 2
+      memory      = 4096
+      swap        = 1024
+      disk_size   = "48G"
+      ip          = "${local.network.local_hosts.tcc-idinha}${local.network.cidr}"
+      nameserver  = null
+      mountpoints = []
+    }
+
   }
 }
 

@@ -146,7 +146,7 @@ locals {
     }
 
     # TCC box (Pamella): OpenVPN client to the university (dacom) network + SSH to `delta`,
-    # CloudCLI (Claude Code/Codex web UI, tcc.local), File Browser (tcc-files.local),
+    # CloudCLI (Claude Code/Codex web UI, cloudcli.local), File Browser (tcc-files.local),
     # latexmk watcher, ai-memory. BFL images in /srv/bfl (root-only).
     # Needs /dev/net/tun: add to /etc/pve/lxc/114.conf (not managed by the provider):
     #   lxc.cgroup2.devices.allow: c 10:200 rwm

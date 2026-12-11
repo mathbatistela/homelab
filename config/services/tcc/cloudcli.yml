@@ -13,7 +13,7 @@ service_manifest:
       enabled: true
       mode: generated
       template: simple-http
-      subdomain: tcc
+      subdomain: cloudcli
     public:
       enabled: false
   auth:

@@ -154,7 +154,7 @@ git commit -m "tiao-web: validate Telegram Mini App launch data, map start_param
 
 - [ ] **Step 1:** Push the branch; run the `apps.yml` workflow via `workflow_dispatch` for `tiao-web`; take the `sha-…` tag it publishes.
 - [ ] **Step 2:** Pin `tiao_web_image` to that tag; commit; run `ansible-playbook playbooks/vms/hermes.yml --tags tiao_web`, then the Pangolin playbook/step that applies fragments.
-- [ ] **Step 3:** Check from outside: `curl -s -o /dev/null -w '%{http_code}' https://tiao.batistela.tech/app/` → 200 and the body has `Abra o caderno pelo botão` (no PIN page); `https://tiao.batistela.tech/` still shows the PIN page; `/saude` OK.
+- [ ] **Step 3:** Check from outside: `curl -s -o /dev/null -w '%{http_code}' https://tiao.batistela.tech/app/` → 200 and the body has `Abra o caderno pelo botão` (no PIN page); `https://tiao.batistela.tech/` still shows the PIN page; `/saude` OK. Also: `curl -s https://tiao.batistela.tech/app/telegram-web-app.js | head -c 100` returns JavaScript (not the PIN page); `curl --path-as-is` to `/app/../animal/2031/` and `/app/%2e%2e/animal/2031/` returns the PIN or the entry page, never herd data (Pangolin path normalisation is unverified).
 - [ ] **Step 4: Matheus in BotFather:** `/newapp` for `@tiao_mhb_bot`, URL `https://tiao.batistela.tech/app/`, short name `caderno`; Bot Settings → Menu Button → URL `https://tiao.batistela.tech/app/`, title `Caderno`.
 - [ ] **Step 5: Matheus on his phone** (his id is allowlisted): tap "Caderno" → herd, no PIN; open `https://t.me/tiao_mhb_bot/caderno?startapp=animal-634` → animal 634; tap an "ações prontas" button → chat with text typed. Then from a non-allowlisted account (if available) → refusal sentence.
 

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderneta — Pecuária Batistela</title>
+<style>
+  /* Same type and contrast as base.html: read on a phone, in the sun. */
+  body { margin: 0; padding: 2rem 1.25rem; font: 19px/1.5 system-ui, sans-serif;
+         color: #1a1a1a; background: #faf8f4; }
+  p { max-width: 30rem; }
+</style>
+</head>
+<body>
+<form id="entrada">{% csrf_token %}</form>
+<p id="aviso">Abrindo o caderno…</p>
+<script>
+// Telegram hands the signed launch data to the page; the server checks the
+// signature with the bot token and answers which page to open.
+(function () {
+  var aviso = document.getElementById("aviso");
+  var fora = 'Abra o caderno pelo botão "Caderno" na conversa com o Tião, no Telegram.';
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var dados = (tg && tg.initData) ||
+              new URLSearchParams(location.hash.slice(1)).get("tgWebAppData") || "";
+  if (!dados) { aviso.textContent = fora; return; }
+  var token = document.querySelector("[name=csrfmiddlewaretoken]").value;
+  fetch("{% url 'app_entrar' %}", {
+    method: "POST",
+    headers: {"X-CSRFToken": token},
+    body: new URLSearchParams({initData: dados}),
+    credentials: "same-origin"
+  }).then(function (r) {
+    return r.ok ? r.json().then(function (j) { location.replace(j.ir); })
+                : r.text().then(function (t) { aviso.textContent = t; });
+  }).catch(function () {
+    aviso.textContent = "Não consegui abrir o caderno agora. Feche e abra de novo.";
+  });
+})();
+</script>
+<noscript><p>Abra o caderno pelo botão "Caderno" na conversa com o Tião, no Telegram.</p></noscript>
+</body>
+</html>

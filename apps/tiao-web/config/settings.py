@@ -77,6 +77,8 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    # /app/ is the ledger as a Telegram Mini App; this is its gate (gado/miniapp.py).
+    'gado.miniapp.MiniAppMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -251,3 +253,8 @@ STORAGES = {
 # mesma identidade que o gateway do Hermes usa -- se um dia o bot mudar, muda
 # num lugar só.
 TELEGRAM_BOT = _env("TELEGRAM_BOT_USERNAME", "tiao_mhb_bot")
+
+# The Mini App at /app/. The token checks the signature on Telegram's launch
+# data (without it nobody gets in); the ids are who may open the ledger there.
+TELEGRAM_BOT_TOKEN = _env("TELEGRAM_BOT_TOKEN")
+TIAO_APP_USUARIOS = {int(x) for x in _env("TIAO_APP_USUARIOS").split(",") if x.strip()}

@@ -10,9 +10,10 @@ Pangolin lets /app/* through without the PIN; this file is the gate instead.
 - The allowlist is read on every request, so taking an id out locks it out at once.
 """
 import time
+from pathlib import Path
 
 from django.conf import settings
-from django.http import HttpResponseForbidden, HttpResponseRedirect, JsonResponse
+from django.http import FileResponse, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -25,6 +26,11 @@ COOKIE = "tiao_app"
 SAL = "tiao-app"
 VALIDADE = 30 * 86400
 RECUSA = "Este caderno é só do Seu Jader."
+# Telegram's Mini App script (https://telegram.org/js/telegram-web-app.js), vendored.
+# Served under /app/ because Pangolin lets only /app/* past the PIN, and public
+# because the entry page needs it before anyone has a cookie.
+SCRIPT = Path(__file__).resolve().parent / "vendor" / "telegram-web-app.js"
+_LIVRES = ("/app/entrar", "/app/telegram-web-app.js")
 
 
 def caminho_de(start_param):
@@ -57,7 +63,7 @@ class MiniAppMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
-        if not request.path.startswith("/app/") or request.path == reverse("app_entrar"):
+        if not request.path.startswith("/app/") or request.path in _LIVRES:
             return self.get_response(request)
         if quem_entrou(request) is None:
             return _entrada(request)
@@ -77,4 +83,10 @@ def entrar(request):
     resposta.set_signed_cookie(COOKIE, str(lancamento["user_id"]), salt=SAL,
                                max_age=VALIDADE, path="/app/", secure=True,
                                httponly=True, samesite="Lax")
+    return resposta
+
+
+def script_telegram(request):
+    resposta = FileResponse(SCRIPT.open("rb"), content_type="text/javascript; charset=utf-8")
+    resposta["Cache-Control"] = "public, max-age=86400"
     return resposta

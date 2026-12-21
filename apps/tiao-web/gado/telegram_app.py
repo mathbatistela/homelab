@@ -39,13 +39,14 @@ def validar_init_data(init_data, bot_token, agora):
     texto = "\n".join(f"{k}={campos[k]}" for k in sorted(campos))
     segredo = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
     esperado = hmac.new(segredo, texto.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(esperado, recebido):
+    # Bytes, not str: compare_digest raises on a non-ASCII str, and junk must be a refusal.
+    if not hmac.compare_digest(esperado.encode(), recebido.encode()):
         return None
 
     try:
         quando = int(campos.get("auth_date", ""))
         user_id = int(json.loads(campos["user"])["id"])
-    except (KeyError, ValueError, TypeError):
+    except (KeyError, ValueError, TypeError, OverflowError):
         return None
     if quando < agora - IDADE_MAXIMA or quando > agora + ADIANTADO_MAXIMO:
         return None

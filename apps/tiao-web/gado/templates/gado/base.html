@@ -326,8 +326,8 @@ vezes -- nos dois lugares onde ficou definido -- e foi o que aconteceu antes.
   });
 })();
 </script>
-{% if request.resolver_match.namespace == "app" %}{% load static %}
-<script src="{% static 'gado/telegram-web-app.js' %}"></script>
+{% if request.resolver_match.namespace == "app" %}
+<script src="{% url 'app_script' %}"></script>
 <script>
 // Inside Telegram (the /app/ Mini App): take the whole screen, and open the
 // ready-made sentences for Tião in the chat instead of a browser tab.

@@ -57,6 +57,13 @@ class PortaDeEntrada(BaseGado):
         self.assertIn("csrfmiddlewaretoken", html)
         self.assertNotIn("2031", html)
 
+    def test_entrada_so_mostra_texto_puro_da_recusa(self):
+        # A CSRF failure, a 500 or a proxy error comes back as HTML; Jader must get
+        # a plain sentence, never markup. Only the plain-text refusal is shown as is.
+        html = self.client.get("/app/").content.decode()
+        self.assertIn('r.status === 403 && tipo.indexOf("text/plain") === 0', html)
+        self.assertIn("Não consegui abrir o caderno agora. Feche e abra de novo.", html)
+
     def test_sem_cookie_ficha_tambem_nao_aparece(self):
         html = self.client.get("/app/animal/2031/").content.decode()
         self.assertIn(FORA_DO_TELEGRAM, html)
@@ -134,7 +141,7 @@ class ScriptDoTelegram(BaseGado):
     def test_app_carrega_script_do_telegram(self):
         entrar_como(self.client)
         html = self.client.get("/app/").content.decode()
-        self.assertIn("/static/gado/telegram-web-app.js", html)
+        self.assertIn("/app/telegram-web-app.js", html)
         self.assertIn("openTelegramLink", html)
 
     def test_site_do_pin_sem_script_do_telegram(self):
@@ -144,4 +151,12 @@ class ScriptDoTelegram(BaseGado):
 
     def test_entrada_carrega_script(self):
         html = self.client.get("/app/").content.decode()
-        self.assertIn("/static/gado/telegram-web-app.js", html)
+        self.assertIn("/app/telegram-web-app.js", html)
+
+    def test_script_servido_sem_cookie_dentro_do_app(self):
+        # Pangolin only lets /app/* past the PIN: the script must live there, and
+        # the entry page needs it before anyone has a cookie.
+        r = self.client.get("/app/telegram-web-app.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r["Content-Type"].startswith("text/javascript"))
+        self.assertIn(b"openTelegramLink", b"".join(r.streaming_content))

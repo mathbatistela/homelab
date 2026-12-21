@@ -247,10 +247,6 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
-# The manifest exists only after collectstatic, which the image build runs. Tests
-# render {% static %} without it, so they use the plain storage.
-if "test" in sys.argv:
-    STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
 
 
 # O bot com quem o Seu Jader fala. Vive no ambiente e não no código porque é a

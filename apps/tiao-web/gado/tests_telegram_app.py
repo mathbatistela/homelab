@@ -82,6 +82,15 @@ class ValidarInitData(SimpleTestCase):
         for lixo in ("", "abc", "hash=", "=&=&"):
             self.assertIsNone(validar_init_data(lixo, TOKEN, self.agora), lixo)
 
+    def test_hash_com_acento_nao_explode(self):
+        # compare_digest raises TypeError on non-ASCII str; a junk POST must be a refusal, not a 500.
+        self.assertIsNone(validar_init_data("hash=%C3%A9", TOKEN, self.agora))
+        self.assertIsNone(validar_init_data("auth_date=1&hash=%C3%A9%C3%A9", TOKEN, self.agora))
+
+    def test_id_gigante_nao_explode(self):
+        dados = assinar({"auth_date": self.agora, "user": {"id": 1e400}})
+        self.assertIsNone(validar_init_data(dados.replace("inf", "1e400"), TOKEN, self.agora))
+
     def test_expirado(self):
         dados = assinar(lancamento(self.agora - 86401))
         self.assertIsNone(validar_init_data(dados, TOKEN, self.agora))

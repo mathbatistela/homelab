@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+<!doctype html>
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
@@ -14,7 +14,7 @@
 <body>
 <form id="entrada">{% csrf_token %}</form>
 <p id="aviso">Abrindo o caderno…</p>
-<script src="{% static 'gado/telegram-web-app.js' %}"></script>
+<script src="{% url 'app_script' %}"></script>
 <script>
 // Telegram hands the signed launch data to the page; the server checks the
 // signature with the bot token and answers which page to open.
@@ -32,8 +32,12 @@
     body: new URLSearchParams({initData: dados}),
     credentials: "same-origin"
   }).then(function (r) {
-    return r.ok ? r.json().then(function (j) { location.replace(j.ir); })
-                : r.text().then(function (t) { aviso.textContent = t; });
+    if (r.ok) return r.json().then(function (j) { location.replace(j.ir); });
+    // Only our plain-text refusal is shown as is; any other error page is HTML.
+    var tipo = r.headers.get("Content-Type") || "";
+    if (r.status === 403 && tipo.indexOf("text/plain") === 0)
+      return r.text().then(function (t) { aviso.textContent = t; });
+    throw new Error(r.status);
   }).catch(function () {
     aviso.textContent = "Não consegui abrir o caderno agora. Feche e abra de novo.";
   });

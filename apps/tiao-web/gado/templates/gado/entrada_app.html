@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
@@ -14,6 +14,7 @@
 <body>
 <form id="entrada">{% csrf_token %}</form>
 <p id="aviso">Abrindo o caderno…</p>
+<script src="{% static 'gado/telegram-web-app.js' %}"></script>
 <script>
 // Telegram hands the signed launch data to the page; the server checks the
 // signature with the bot token and answers which page to open.

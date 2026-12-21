@@ -124,3 +124,24 @@ class PortaDeEntrada(BaseGado):
         r = self.client.get("/admin/")
         self.assertEqual(r.status_code, 302)
         self.assertIn("/admin/login/", r["Location"])
+
+
+@override_settings(TELEGRAM_BOT_TOKEN=TOKEN, TIAO_APP_USUARIOS={JADER})
+class ScriptDoTelegram(BaseGado):
+    """Inside Telegram the page needs Telegram's script: it keeps the launch data
+    across taps, and opens the chat when he taps a ready-made sentence for Tião."""
+
+    def test_app_carrega_script_do_telegram(self):
+        entrar_como(self.client)
+        html = self.client.get("/app/").content.decode()
+        self.assertIn("/static/gado/telegram-web-app.js", html)
+        self.assertIn("openTelegramLink", html)
+
+    def test_site_do_pin_sem_script_do_telegram(self):
+        html = self.client.get("/").content.decode()
+        self.assertNotIn("telegram-web-app.js", html)
+        self.assertNotIn("openTelegramLink", html)
+
+    def test_entrada_carrega_script(self):
+        html = self.client.get("/app/").content.decode()
+        self.assertIn("/static/gado/telegram-web-app.js", html)

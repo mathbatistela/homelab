@@ -5,6 +5,13 @@ pangolin_fragment_resources:
     full-domain: "tiao.{{ pangolin_base_domain }}"
     auth:
       pincode: 240810
+    # /app/ is the ledger as a Telegram Mini App: no PIN there, Django checks
+    # Telegram's signature and an allowlist instead (apps/tiao-web/gado/miniapp.py).
+    rules:
+      - action: allow
+        match: path
+        value: /app/*
+        priority: 1
     targets:
       - site: "{{ pangolin_site_nice_id }}"
         hostname: "{{ hostvars['hermes'].ansible_host }}"

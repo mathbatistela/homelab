@@ -20,3 +20,6 @@ tiao_web_ghcr_user: mathbatistela
 # sizing apps/tiao-web/app.yml declares.
 tiao_web_memory_limit: 256M
 tiao_web_cpu_limit: "0.25"
+# Telegram user ids allowed into the Mini App at /app/: Seu Jader, Matheus.
+# The bot token that checks their launch signature is vault.hermes.tiao_telegram_bot_token.
+tiao_web_app_usuarios: "8881696324,6731436138"
